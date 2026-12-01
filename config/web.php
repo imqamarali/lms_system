@@ -8,6 +8,7 @@ $config = [
     'id' => 'basic',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
+    'on beforeAction' => ['app\components\AccessControl', 'handle'],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
@@ -18,6 +19,9 @@ $config = [
         // Custom components
         'Component' => [
             'class' => 'app\components\Components',
+        ],
+        'AccessControl' => [
+            'class' => 'app\components\AccessControl',
         ],
         'Permissions' => [
             'class' => 'app\components\Permissions',

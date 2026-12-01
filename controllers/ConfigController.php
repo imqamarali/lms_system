@@ -404,10 +404,19 @@ class ConfigController extends Controller
             }
 
             $updateData = [];
+            // Never accept role_id, school_id, status and similar columns from the browser.
+            $editable = [
+                'first_name', 'last_name', 'username', 'password', 'email', 'phone', 'address', 'country', 'city',
+                'date_of_birth', 'gender', 'whatsapp', 'facebook', 'pinterest', 'instagram', 'about',
+            ];
             foreach ($postData as $key => $value) {
-                if ($key !== 'csrf_token') {
+                if (in_array($key, $editable, true)) {
                     $updateData[$key] = $value;
                 }
+            }
+
+            if (!$updateData) {
+                return json_encode(['toast' => false, 'message' => 'Nothing to update.']);
             }
 
             $updateCommand = Yii::$app->db->createCommand()->update('system_users', $updateData, 'id = :userId', [':userId' => $userId]);
