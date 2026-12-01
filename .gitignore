@@ -8,6 +8,7 @@
 # Runtime output and published Yii assets (names are 7-8 hex characters)
 /runtime/*
 !/runtime/.gitignore
+!/runtime/.htaccess
 /web/assets/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/
 /web/assets/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/
 /web/signals/*
@@ -22,6 +23,7 @@
 /web/class_notes/*
 /web/meeting/*
 /web/school_documentation/*
+/web/video_lectures/*
 !/web/*/.gitkeep
 # Unused legacy page containing a real person's identity record
 /views/calendar/test.php
@@ -39,3 +41,15 @@ error_log
 /views/students/print.png
 /views/imports/sample_500_pakistani_students.csv
 !/web/images/school/.gitkeep
+
+# Keep the rule that blocks scripts in upload folders
+!/web/documents/.htaccess
+!/web/uploads/.htaccess
+!/web/ticketing/.htaccess
+!/web/examination_files/.htaccess
+!/web/class_notes/.htaccess
+!/web/meeting/.htaccess
+!/web/school_documentation/.htaccess
+!/web/video_lectures/.htaccess
+!/web/images/.htaccess
+!/web/database_backups/.htaccess

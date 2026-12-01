@@ -81,13 +81,26 @@ class BackupsController extends Controller
         return $permissions;
     }
    
+    /**
+     * Sends a backup. The folder itself refuses web requests, so this is the only
+     * way to fetch one; AccessControl limits this controller to Super Admin.
+     */
+    public function actionDownload($file)
+    {
+        $name = basename($file);
+        $path = Yii::getAlias('@webroot/database_backups/') . $name;
+        if (strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'sql' || !is_file($path)) {
+            throw new NotFoundHttpException('Backup not found.');
+        }
+        return Yii::$app->response->sendFile($path, $name, ['mimeType' => 'application/octet-stream']);
+    }
+
     public function actionIndex()
     {
         $saveBackup = Yii::$app->request->get('create') === '1';
         $deleteFile = Yii::$app->request->get('delete');
     
         $backupPath = Yii::getAlias('@webroot/database_backups/');
-        $backupUrl = Yii::getAlias('@web/database_backups/');
     
         if (!is_dir($backupPath)) {
             mkdir($backupPath, 0755, true);
@@ -132,7 +145,7 @@ class BackupsController extends Controller
                         'status' => 'success',
                         'message' => 'Backup created successfully.',
                         'file' => $filename,
-                        'path' => $backupUrl . $filename
+                        'path' => \yii\helpers\Url::to(['backups/download', 'file' => $filename])
                     ]);
                 } else {
                     throw new \Exception("mysqldump failed.");
@@ -158,7 +171,7 @@ class BackupsController extends Controller
                 'name' => $file,
                 'size' => round(filesize($filePath) / 1024, 2),
                 'created' => date("Y-m-d H:i:s", filemtime($filePath)),
-                'url' => $backupUrl . $file
+                'url' => \yii\helpers\Url::to(['backups/download', 'file' => $file])
             ];
         }
     

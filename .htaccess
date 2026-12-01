@@ -1,0 +1,17 @@
+# The project folder sits inside the web root, so refuse everything except the
+# public folders and the PHP entry files next to this one. Pointing the site at
+# web/ is still the better setup for a live server.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Hidden files and logs, wherever they are.
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+    RewriteRule (^|/)(error_log|[^/]+\.log(\.[0-9]+)?)$ - [F,L,NC]
+
+    RewriteRule ^(web|website|\.well-known)(/|$) - [L]
+    RewriteRule ^([^/]+\.php)?$ - [L,NC]
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+# Backstop if mod_rewrite is missing.
+RedirectMatch 403 "/\.git(/|$)"

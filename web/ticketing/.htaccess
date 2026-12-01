@@ -1,0 +1,4 @@
+# Uploaded files must never run as scripts.
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phar|phps|pht|cgi|pl|py|sh|asp|aspx|jsp|shtml)(\.|$)">
+    Require all denied
+</FilesMatch>

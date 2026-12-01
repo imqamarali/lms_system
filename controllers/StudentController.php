@@ -1537,10 +1537,9 @@ class StudentController extends Controller
                 $file = $_FILES['profile_picture'];
 
                 // Validate file type
-                $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-                $fileType = mime_content_type($file['tmp_name']);
+                $fileType = \app\components\ImageUpload::mimeType($file['tmp_name']);
 
-                if (!in_array(strtolower($fileType), $allowedTypes)) {
+                if ($fileType === null) {
                     return [
                         'success' => false,
                         'message' => 'Invalid file type. Only JPG, PNG, GIF, and WEBP images are allowed.'
@@ -1555,8 +1554,7 @@ class StudentController extends Controller
                     ];
                 }
 
-                // Get file extension
-                $fileExtension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+                $fileExtension = \app\components\ImageUpload::EXTENSIONS[$fileType];
 
                 // Create upload directory if it doesn't exist
                 $uploadDir = Yii::getAlias('@webroot/documents/students/profiles/');

@@ -319,19 +319,17 @@ class ConfigController extends Controller
                 $fileName = $file['name'];
                 $fileTmpPath = $file['tmp_name'];
                 $fileSize = $file['size'];
-                $fileType = $file['type'];
+                $fileType = \app\components\ImageUpload::mimeType($fileTmpPath);
 
                 // Validate file type
-                $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-                if (!in_array(strtolower($fileType), $allowedTypes)) {
+                if ($fileType === null) {
                     return json_encode([
                         'toast' => false,
                         'message' => 'Invalid file type. Only JPG, PNG, GIF, and WEBP images are allowed.'
                     ]);
                 }
 
-                // Get file extension
-                $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                $fileExtension = \app\components\ImageUpload::EXTENSIONS[$fileType];
 
                 // Create upload directory if it doesn't exist
                 $uploadDir = Yii::getAlias('@webroot/documents/students/profiles/');
