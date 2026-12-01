@@ -1,0 +1,113 @@
+{
+  "section": "Meta Lead Ads Integration",
+  "webhook_endpoint": "---",
+  "fields": [
+    {
+      "name": "Verify Token",
+      "input_name": "facebook_verify_token",
+      "placeholder": "Token configured in Meta App",
+      "helper_text": "Must match the verify token defined in Meta Developers dashboard",
+      "required": true,
+      "tag": "credentials"
+    },
+    {
+      "name": "Page ID",
+      "input_name": "facebook_page_id",
+      "placeholder": "1234567890",
+      "helper_text": "Facebook Page subscribed to lead notifications",
+      "required": true,
+      "tag": "page"
+    },
+    {
+      "name": "App ID",
+      "input_name": "facebook_app_id",
+      "placeholder": "Meta App ID",
+      "required": true,
+      "tag": "credentials"
+    },
+    {
+      "name": "App Secret",
+      "input_name": "facebook_app_secret",
+      "placeholder": "Meta App Secret",
+      "helper_text": "Used for webhook signature validation",
+      "required": true,
+      "tag": "credentials"
+    },
+    {
+      "name": "Long-Lived Page Access Token",
+      "input_name": "facebook_access_token",
+      "placeholder": "EAAG...",
+      "helper_text": "Required to fetch lead details from the Graph API",
+      "required": true,
+      "tag": "token"
+    },
+    {
+      "name": "Graph API Version",
+      "input_name": "facebook_api_version",
+      "default_value": "v19.0",
+      "placeholder": "v19.0",
+      "helper_text": "Defaults to v19.0 if left blank",
+      "required": false,
+      "tag": "optional-default"
+    },
+    {
+      "name": "Default Assigned User (ID)",
+      "input_name": "facebook_default_assigned_to",
+      "placeholder": "Optional CRM user ID",
+      "helper_text": "Leave blank to keep leads unassigned",
+      "required": false,
+      "tag": "optional-default"
+    },
+    {
+      "name": "Default Lead Status",
+      "input_name": "facebook_default_lead_status",
+      "type": "select",
+      "options": [
+        "new",
+        "contacted",
+        "qualified",
+        "unqualified",
+        "converted",
+        "lost"
+      ],
+      "default_value": "new",
+      "required": false,
+      "tag": "optional-default"
+    },
+    {
+      "name": "Default Lead Source",
+      "input_name": "facebook_default_lead_source",
+      "type": "select",
+      "options": [
+        "social_media",
+        "advertisement",
+        "website",
+        "referral",
+        "email_campaign",
+        "cold_call",
+        "event",
+        "other"
+      ],
+      "default_value": "social_media",
+      "required": false,
+      "tag": "optional-default"
+    },
+    {
+      "name": "Default Lead Score",
+      "input_name": "facebook_default_lead_score",
+      "type": "number",
+      "default_value": 0,
+      "helper_text": "0 - 100 lead score applied to imported leads",
+      "required": false,
+      "tag": "optional-default"
+    },
+    {
+      "name": "Additional Notes Template",
+      "input_name": "facebook_notes_template",
+      "placeholder": "Optional notes to append to each Meta lead",
+      "helper_text": "Static text appended; field data summary is added automatically",
+      "required": false,
+      "tag": "optional-default"
+    }
+  ]
+}

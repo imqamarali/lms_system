@@ -1,0 +1,191 @@
+================================================================================
+NOTICEBOARD SYSTEM - SETUP INSTRUCTIONS
+================================================================================
+
+STEP 1: IMPORT DATABASE
+------------------------
+Run the SQL migration file in your database:
+
+Option A - Using Command Line:
+    mysql -u root -p your_database_name < migrations/noticeboard_system.sql
+
+Option B - Using phpMyAdmin:
+    1. Open phpMyAdmin
+    2. Select your database (online_quran_academy)
+    3. Click "Import" tab
+    4. Choose: migrations/noticeboard_system.sql
+    5. Click "Go"
+
+STEP 2: CREATE UPLOAD DIRECTORY
+--------------------------------
+    mkdir -p web/uploads/noticeboard
+    chmod 777 web/uploads/noticeboard
+
+STEP 3: ADD MODULE & FEATURES TO DATABASE
+------------------------------------------
+Insert into modules table:
+    INSERT INTO modules (id, name, description, icon, is_active) 
+    VALUES (13, 'Noticeboard', 'Manage school announcements and notices', 'fa-bullhorn', 1);
+
+Insert into modules_features table:
+    INSERT INTO modules_features (id, module_id, name, route, icon, sort_order, is_active) VALUES
+    (1301, 13, 'Noticeboard Dashboard', 'noticeboard/dashboard', 'fa-dashboard', 1, 1),
+    (1302, 13, 'View Notices', 'noticeboard/index', 'fa-list', 2, 1),
+    (1303, 13, 'Create Notice', 'noticeboard/create', 'fa-plus', 3, 1),
+    (1304, 13, 'Edit Notice', 'noticeboard/edit', 'fa-edit', 4, 1),
+    (1305, 13, 'Delete Notice', 'noticeboard/delete', 'fa-trash', 5, 1),
+    (1306, 13, 'Manage All', 'noticeboard/manage', 'fa-cog', 6, 1);
+
+STEP 4: ASSIGN PERMISSIONS TO ROLES
+------------------------------------
+Go to your admin panel -> Roles & Permissions
+Assign noticeboard permissions to appropriate roles:
+    - Admin: All permissions
+    - Teachers: View, Create (for their classes)
+    - Students: View only
+    - Parents: View only
+
+STEP 5: ACCESS THE NOTICEBOARD
+-------------------------------
+Navigate to: http://your-domain/noticeboard/dashboard
+
+Or add to your main navigation menu:
+    <li>
+        <a href="<?= Url::to(['noticeboard/dashboard']) ?>">
+            <i class="menu-icon fa fa-bullhorn"></i>
+            <span class="menu-text">Noticeboard</span>
+        </a>
+    </li>
+
+================================================================================
+FEATURES IMPLEMENTED
+================================================================================
+
+1. DASHBOARD (noticeboard/dashboard)
+   - Role-based statistics
+   - Recent notices
+   - Category distribution
+   - Quick actions
+
+2. NOTICES LISTING (noticeboard/index)
+   - View all notices with filters
+   - Search functionality
+   - Pagination
+   - Quick actions (Pin/Unpin, Activate/Deactivate, Delete)
+
+3. VIEW NOTICE (noticeboard/view)
+   - Complete notice details
+   - Attachment download/view
+   - Target audience information
+   - View tracking
+
+4. CREATE NOTICE (noticeboard/create)
+   - Multi-section form
+   - File upload support
+   - Target audience selection
+   - Schedule with start/end dates
+
+5. EDIT NOTICE (noticeboard/edit)
+   - Update all notice fields
+   - Replace or remove attachments
+   - Same features as create
+
+6. AJAX ACTIONS
+   - Toggle Pin (noticeboard/toggle-pin)
+   - Toggle Status (noticeboard/toggle-status)
+
+================================================================================
+KEY FEATURES
+================================================================================
+
+✓ Multi-school support (school_id in all tables)
+✓ Role-based permissions (Admin, Teacher, Student, Parent)
+✓ Priority levels (Normal, Important, Urgent)
+✓ 8 Categories (Academic, Events, Exams, Reminders, etc.)
+✓ Target specific audiences (All, Students, Teachers, Specific Classes)
+✓ File attachments (PDF, DOC, Images)
+✓ Schedule with start/end dates
+✓ Pin important notices
+✓ View tracking with IP logging
+✓ Search & filters
+✓ Statistics dashboard
+✓ Soft delete
+✓ Activity logging
+✓ Session-based authentication
+✓ AJAX operations
+
+================================================================================
+FILES CREATED
+================================================================================
+
+Controller:
+    controllers/NoticeboardController.php
+
+Views:
+    views/noticeboard/dashboard.php
+    views/noticeboard/index.php
+    views/noticeboard/view.php
+    views/noticeboard/create.php
+    views/noticeboard/edit.php
+
+Migration:
+    migrations/noticeboard_system.sql
+
+================================================================================
+TESTING CHECKLIST
+================================================================================
+
+□ Import database migration
+□ Create upload directory with permissions
+□ Add module and features to database
+□ Assign permissions to roles
+□ Access dashboard: /noticeboard/dashboard
+□ Create a test notice
+□ View notice details
+□ Edit notice
+□ Upload attachment
+□ Pin/Unpin notice
+□ Activate/Deactivate notice
+□ Delete notice
+□ Test filters and search
+□ Test role-based access (login as different roles)
+
+================================================================================
+PERMISSION STRUCTURE
+================================================================================
+
+Module ID: 13
+Feature IDs:
+    1301 - Dashboard (can_view)
+    1302 - View Notices (can_view)
+    1303 - Create Notice (can_add)
+    1304 - Edit Notice (can_edit)
+    1305 - Delete Notice (can_delete)
+    1306 - Manage All (can_view, can_add, can_edit, can_delete)
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+Issue: Permission denied errors
+Solution: Check if module ID 13 and feature IDs 1301-1306 exist in database
+          Verify role_permissions table has correct mappings
+
+Issue: Upload not working
+Solution: chmod 777 web/uploads/noticeboard
+          Check php.ini upload_max_filesize and post_max_size
+
+Issue: Statistics not showing
+Solution: Verify school_id is correct in session
+          Check database tables have data
+
+Issue: Dashboard not loading
+Solution: Verify permissions table has noticeboard entries
+          Check beforeAction() permission logic
+
+================================================================================
+Created: December 3, 2025
+Version: 1.0.0
+Status: Production Ready
+================================================================================
+

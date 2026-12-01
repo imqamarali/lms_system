@@ -1,0 +1,1309 @@
+<?php
+// Get current school information
+$school_id = Yii::$app->session->get('user_array')['school_id'] ?? null;
+$current_school = null;
+if ($school_id) {
+    try {
+        $current_school = Yii::$app->db->createCommand('SELECT * FROM school WHERE school_id = :school_id')
+            ->bindValue(':school_id', $school_id)
+            ->queryOne();
+    } catch (\Exception $e) {
+        $current_school = null;
+    }
+}
+
+$navbar_color = $current_school['navbar_color'] ?? '#0f4c29';
+$school_name = $current_school['school_name'] ?? 'Online Quran Academy';
+?>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+}
+
+.breadcrumbs {
+    padding: 8px 0 !important;
+    margin-bottom: 10px !important;
+}
+
+.page-content {
+    padding: 10px 15px !important;
+    background: transparent;
+}
+
+.modern-dashboard {
+    background: transparent;
+}
+
+.main-content-inner {
+    background: transparent !important;
+}
+
+/* Compact Welcome Banner */
+.welcome-banner {
+    background: linear-gradient(135deg, <?=$navbar_color ?>f5 0%, <?=$navbar_color ?>dd 100%);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.welcome-banner h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.welcome-banner p {
+    margin: 3px 0 0 0;
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+.welcome-stats {
+    display: flex;
+    gap: 25px;
+}
+
+.welcome-stat {
+    text-align: center;
+}
+
+.welcome-stat-num {
+    font-size: 22px;
+    font-weight: 700;
+    display: block;
+}
+
+.welcome-stat-label {
+    font-size: 9px;
+    opacity: 0.9;
+    text-transform: uppercase;
+}
+
+/* Compact Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    padding: 12px 15px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s;
+    border-left: 3px solid;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card.s-blue {
+    border-left-color: #4dabf7;
+}
+
+.stat-card.s-green {
+    border-left-color: #51cf66;
+}
+
+.stat-card.s-orange {
+    border-left-color: #ffa726;
+}
+
+.stat-card.s-red {
+    border-left-color: #ff6b6b;
+}
+
+.stat-card.s-purple {
+    border-left-color: #b197fc;
+}
+
+.stat-card.s-teal {
+    border-left-color: #20c997;
+}
+
+.stat-info {
+    flex: 1;
+}
+
+.stat-title {
+    font-size: 10px;
+    color: #6c757d;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 500;
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 2px;
+}
+
+.stat-subtitle {
+    font-size: 9px;
+    color: #6c757d;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.s-blue .stat-icon {
+    background: rgba(77, 171, 247, 0.1);
+    color: #4dabf7;
+}
+
+.s-green .stat-icon {
+    background: rgba(81, 207, 102, 0.1);
+    color: #51cf66;
+}
+
+.s-orange .stat-icon {
+    background: rgba(255, 167, 38, 0.1);
+    color: #ffa726;
+}
+
+.s-red .stat-icon {
+    background: rgba(255, 107, 107, 0.1);
+    color: #ff6b6b;
+}
+
+.s-purple .stat-icon {
+    background: rgba(177, 151, 252, 0.1);
+    color: #b197fc;
+}
+
+.s-teal .stat-icon {
+    background: rgba(32, 201, 151, 0.1);
+    color: #20c997;
+}
+
+/* Compact Widgets */
+.widget-compact {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 12px;
+}
+
+.widget-header-compact {
+    padding: 10px 15px;
+    border-bottom: 1px solid #e9ecef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.widget-title-compact {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0;
+}
+
+.widget-body-compact {
+    padding: 12px 15px;
+}
+
+/* Compact Table */
+.compact-table {
+    width: 100%;
+    font-size: 11px;
+}
+
+.compact-table thead th {
+    background: #f8f9fa;
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #6c757d;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.compact-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.compact-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+/* Badges */
+.badge-sm {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-success {
+    background: #d3f9d8;
+    color: #2b8a3e;
+}
+
+.badge-warning {
+    background: #fff3bf;
+    color: #f08c00;
+}
+
+.badge-danger {
+    background: #ffe3e3;
+    color: #c92a2a;
+}
+
+.badge-info {
+    background: #d0ebff;
+    color: #1864ab;
+}
+
+.badge-primary {
+    background: #e7f5ff;
+    color: #1971c2;
+}
+
+/* Quick Actions - Compact */
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+}
+
+.quick-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 12px 8px;
+    border-radius: 6px;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-size: 11px;
+}
+
+.quick-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    color: white;
+    text-decoration: none;
+}
+
+.quick-btn i {
+    font-size: 18px;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.qb-blue {
+    background: linear-gradient(135deg, #4dabf7, #339af0);
+}
+
+.qb-green {
+    background: linear-gradient(135deg, #51cf66, #37b24d);
+}
+
+.qb-orange {
+    background: linear-gradient(135deg, #ffa726, #fb8c00);
+}
+
+.qb-red {
+    background: linear-gradient(135deg, #ff6b6b, #c92a2a);
+}
+
+.qb-purple {
+    background: linear-gradient(135deg, #b197fc, #9775fa);
+}
+
+.qb-teal {
+    background: linear-gradient(135deg, #20c997, #12b886);
+}
+
+/* Grid Layout */
+.dash-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.dash-col-8 {
+    flex: 0 0 66%;
+}
+
+.dash-col-4 {
+    flex: 0 0 34%;
+}
+
+@media (max-width: 1200px) {
+    .dash-row {
+        flex-direction: column;
+    }
+
+    .dash-col-8,
+    .dash-col-4 {
+        flex: 1;
+    }
+}
+
+/* Scrollable Lists */
+.scroll-list {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.scroll-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.scroll-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.scroll-list::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+/* List Items */
+.list-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f3f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+}
+
+.list-item:hover {
+    background: #f8f9fa;
+    cursor: pointer;
+}
+
+.list-item:last-child {
+    border-bottom: none;
+}
+</style>
+
+<?php
+// Debug: Check if stats are available
+if (!isset($stats)) {
+    $stats = [];
+}
+
+// Temporary debug - remove after checking
+// echo '<pre style="background: #fff; padding: 10px; margin: 10px; border: 1px solid #ccc; font-size: 11px;">';
+// echo '<strong>DEBUG - Stats Array:</strong><br>';
+// print_r($stats);
+// echo '<br><strong>School ID:</strong> ' . ($school_id ?? 'Not Set');
+// echo '<br><strong>User ID:</strong> ' . (Yii::$app->user->id ?? 'Not Set');
+// echo '</pre>';
+?>
+
+<div class="modern-dashboard">
+    <div class="main-content">
+        <div class="main-content-inner">
+            <div class="page-content">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div>
+                        <h3>Welcome,
+                            <?= htmlspecialchars(Yii::$app->session->get('user_array')['first_name'] ?? 'User') ?>! 👋
+                        </h3>
+                        <p><?= htmlspecialchars($school_name) ?> • <?= date('l, F j, Y') ?></p>
+                    </div>
+                    <div class="welcome-stats">
+                        <?php if (call_user_func($checkPermission, 'students')): ?>
+                        <div class="welcome-stat">
+                            <span
+                                class="welcome-stat-num"><?= isset($stats['total_students']) ? $stats['total_students'] : 0 ?></span>
+                            <span class="welcome-stat-label">Students</span>
+                        </div>
+                        <?php endif; ?>
+                        <?php if (call_user_func($checkPermission, 'teachers')): ?>
+                        <div class="welcome-stat">
+                            <span
+                                class="welcome-stat-num"><?= isset($stats['teachers']) ? $stats['teachers'] : 0 ?></span>
+                            <span class="welcome-stat-label">Teachers</span>
+                        </div>
+                        <?php endif; ?>
+                        <?php if (call_user_func($checkPermission, 'classes')): ?>
+                        <div class="welcome-stat">
+                            <span
+                                class="welcome-stat-num"><?= isset($stats['total_classes']) ? $stats['total_classes'] : 0 ?></span>
+                            <span class="welcome-stat-label">Classes</span>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <?php if (call_user_func($checkPermission, 'students')): ?>
+                    <div class="stat-card s-blue">
+                        <div class="stat-info">
+                            <div class="stat-title">Students</div>
+                            <div class="stat-value">
+                                <?= isset($stats['total_students']) ? $stats['total_students'] : 0 ?></div>
+                            <div class="stat-subtitle">
+                                <?= isset($stats['active_students']) ? $stats['active_students'] : 0 ?> Active</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-users"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'teachers')): ?>
+                    <div class="stat-card s-green">
+                        <div class="stat-info">
+                            <div class="stat-title">Teachers</div>
+                            <div class="stat-value"><?= isset($stats['teachers']) ? $stats['teachers'] : 0 ?></div>
+                            <div class="stat-subtitle">Faculty Members</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-chalkboard-teacher"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'fees_today')): ?>
+                    <div class="stat-card s-orange">
+                        <div class="stat-info">
+                            <div class="stat-title">Today's Collection</div>
+                            <div class="stat-value">
+                                <?= number_format(isset($stats['total_fee_collected_today']) ? $stats['total_fee_collected_today'] : 0) ?>
+                            </div>
+                            <div class="stat-subtitle">Fee Collected</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-money"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'fees_month')): ?>
+                    <div class="stat-card s-blue">
+                        <div class="stat-info">
+                            <div class="stat-title">Monthly Total</div>
+                            <div class="stat-value">
+                                <?= number_format(isset($stats['total_fee_collected_month']) ? $stats['total_fee_collected_month'] : 0) ?>
+                            </div>
+                            <div class="stat-subtitle">This Month</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-bar-chart"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'outstanding')): ?>
+                    <div class="stat-card s-red">
+                        <div class="stat-info">
+                            <div class="stat-title">Outstanding</div>
+                            <div class="stat-value">
+                                <?= number_format(isset($stats['total_outstanding']) ? $stats['total_outstanding'] : 0) ?>
+                            </div>
+                            <div class="stat-subtitle">
+                                <?= isset($stats['defaulters_count']) ? $stats['defaulters_count'] : 0 ?> Defaulters
+                            </div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-warning"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'exams')): ?>
+                    <div class="stat-card s-purple">
+                        <div class="stat-info">
+                            <div class="stat-title">Exams</div>
+                            <div class="stat-value"><?= isset($stats['total_exams']) ? $stats['total_exams'] : 0 ?>
+                            </div>
+                            <div class="stat-subtitle">
+                                <?= isset($stats['upcoming_exams']) ? $stats['upcoming_exams'] : 0 ?> Total</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-pencil-square-o"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'classes')): ?>
+                    <div class="stat-card s-green">
+                        <div class="stat-info">
+                            <div class="stat-title">Classes</div>
+                            <div class="stat-value">
+                                <?= isset($stats['total_classes']) ? $stats['total_classes'] : 0 ?>
+                            </div>
+                            <div class="stat-subtitle">
+                                <?= isset($stats['total_sections']) ? $stats['total_sections'] : 0 ?> Sections</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-building"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'meetings')): ?>
+                    <div class="stat-card s-teal">
+                        <div class="stat-info">
+                            <div class="stat-title">Meetings</div>
+                            <div class="stat-value">
+                                <?= isset($stats['total_meetings']) ? $stats['total_meetings'] : 0 ?></div>
+                            <div class="stat-subtitle">
+                                <?= isset($stats['upcoming_meetings']) ? $stats['upcoming_meetings'] : 0 ?> Upcoming
+                            </div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-video-camera"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'tickets')): ?>
+                    <div class="stat-card s-orange">
+                        <div class="stat-info">
+                            <div class="stat-title">Tickets</div>
+                            <div class="stat-value"><?= isset($stats['my_tickets']) ? $stats['my_tickets'] : 0 ?>
+                            </div>
+                            <div class="stat-subtitle">
+                                <?= isset($stats['open_tickets']) ? $stats['open_tickets'] : 0 ?>
+                                Open</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-ticket"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'subjects')): ?>
+                    <div class="stat-card s-blue">
+                        <div class="stat-info">
+                            <div class="stat-title">Subjects</div>
+                            <div class="stat-value">
+                                <?= isset($stats['total_subjects']) ? $stats['total_subjects'] : 0 ?></div>
+                            <div class="stat-subtitle">Available</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-book"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'documents')): ?>
+                    <div class="stat-card s-purple">
+                        <div class="stat-info">
+                            <div class="stat-title">Documents</div>
+                            <div class="stat-value">
+                                <?= isset($stats['total_documents']) ? $stats['total_documents'] : 0 ?></div>
+                            <div class="stat-subtitle">Uploaded</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-folder"></i></div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if (call_user_func($checkPermission, 'attendance')): ?>
+                    <div class="stat-card s-green">
+                        <div class="stat-info">
+                            <div class="stat-title">Attendance</div>
+                            <div class="stat-value">
+                                <?= isset($stats['attendance_today']) ? $stats['attendance_today'] : 0 ?></div>
+                            <div class="stat-subtitle">Present Today</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-check-circle"></i></div>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <!-- Content Grid -->
+                <div class="dash-row">
+
+                    <!-- Left Column - 66% -->
+                    <div class="dash-col-8">
+                        <!-- Quick Actions -->
+                        <div class="widget-compact">
+                            <div class="widget-header-compact">
+                                <h4 class="widget-title-compact"><i class="fa fa-bolt"></i> Quick Actions</h4>
+                            </div>
+                            <div class="widget-body-compact">
+                                <div class="quick-actions">
+                                    <?php
+                                    $moduleList = Yii::$app->Permissions->getMenus() ?? [];
+                                    $colors = ['qb-blue', 'qb-green', 'qb-orange', 'qb-red', 'qb-purple', 'qb-teal'];
+                                    $idx = 0;
+                                    foreach (array_slice($moduleList, 0, 12) as $module):
+                                        $moduleHref = $module['href'] ?? $module['link'] ?? '';
+                                        if (!empty($moduleHref)):
+                                            $color = $colors[$idx % count($colors)];
+                                            $idx++;
+                                    ?>
+                                    <a href="<?= htmlspecialchars($moduleHref) ?>" class="quick-btn <?= $color ?>">
+                                        <i class="fa <?= htmlspecialchars($module['icon'] ?? 'fa-circle') ?>"></i>
+                                        <span><?= htmlspecialchars($module['name'] ?? 'Module') ?></span>
+                                    </a>
+                                    <?php
+                                        endif;
+                                    endforeach;
+                                    ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Students -->
+                        <?php if (!empty($recent_students) && call_user_func($checkPermission, 'recent_students')): ?>
+                        <div class="widget-compact">
+                            <div class="widget-header-compact">
+                                <h4 class="widget-title-compact"><i class="fa fa-user-plus"></i> Recent Students</h4>
+                                <a href="index.php?r=students/index" style="font-size: 11px;">View All →</a>
+                            </div>
+                            <div class="widget-body-compact">
+                                <table class="compact-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Admission #</th>
+                                            <th>Name</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach (array_slice($recent_students, 0, 4) as $student): ?>
+                                        <tr>
+                                            <td><strong><?= htmlspecialchars($student['admission_no'] ?? 'N/A') ?></strong>
+                                            </td>
+                                            <td><?= htmlspecialchars($student['name'] ?? 'Student') ?></td>
+                                            <td><?= date('M d, Y', strtotime($student['created_at'])) ?></td>
+                                            <td><span class="badge-sm badge-success">Active</span></td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+
+                        <!-- Upcoming Exams & Meetings in 2 columns -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <?php if (!empty($upcoming_exams) && call_user_func($checkPermission, 'upcoming_exams')): ?>
+                            <div class="widget-compact">
+                                <div class="widget-header-compact">
+                                    <h4 class="widget-title-compact"><i class="fa fa-pencil"></i> Upcoming Exams</h4>
+                                </div>
+                                <div class="widget-body-compact">
+                                    <div class="scroll-list">
+                                        <?php foreach (array_slice($upcoming_exams, 0, 3) as $exam): ?>
+                                        <div class="list-item">
+                                            <div>
+                                                <strong><?= htmlspecialchars($exam['name'] ?? 'Exam') ?></strong><br>
+                                                <small style="color: #6c757d;">Created:
+                                                    <?= date('M d, Y', strtotime($exam['created_at'])) ?></small>
+                                            </div>
+                                            <span class="badge-sm badge-warning">Active</span>
+                                        </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif; ?>
+
+                            <?php if (!empty($meetings) && call_user_func($checkPermission, 'meetings_list')): ?>
+                            <div class="widget-compact">
+                                <div class="widget-header-compact">
+                                    <h4 class="widget-title-compact"><i class="fa fa-video-camera"></i> Meetings</h4>
+                                </div>
+                                <div class="widget-body-compact">
+                                    <div class="scroll-list">
+                                        <?php foreach (array_slice($meetings, 0, 3) as $meeting): ?>
+                                        <div class="list-item">
+                                            <div>
+                                                <strong><?= htmlspecialchars($meeting['title'] ?? 'Meeting') ?></strong><br>
+                                                <small
+                                                    style="color: #6c757d;"><?= date('M d, h:i A', strtotime($meeting['start_datetime'])) ?></small>
+                                            </div>
+                                            <span class="badge-sm badge-info"><?= $meeting['participant_count'] ?? 0 ?>
+                                                ppl</span>
+                                        </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - 34% -->
+                    <div class="dash-col-4">
+                        <!-- Support Tickets -->
+                        <?php if (!empty($tickets) && call_user_func($checkPermission, 'tickets_list')): ?>
+                        <div class="widget-compact">
+                            <div class="widget-header-compact">
+                                <h4 class="widget-title-compact"><i class="fa fa-ticket"></i> Support Tickets</h4>
+                                <span class="badge-sm badge-danger"><?= count($tickets) ?></span>
+                            </div>
+                            <div class="widget-body-compact">
+                                <div class="scroll-list">
+                                    <?php foreach (array_slice($tickets, 0, 5) as $ticket): ?>
+                                    <div class="list-item"
+                                        onclick="window.location.href='index.php?r=support/view&id=<?= $ticket['id'] ?? '' ?>'">
+                                        <div style="flex: 1;">
+                                            <strong><?= htmlspecialchars($ticket['title'] ?? 'Ticket') ?></strong><br>
+                                            <small
+                                                style="color: #6c757d;"><?= date('M d', strtotime($ticket['created_at'])) ?></small>
+                                        </div>
+                                        <?php
+                                                $pClass = 'badge-info';
+                                                $priority = $ticket['priority'] ?? 'Low';
+                                                if ($priority == 'High') $pClass = 'badge-danger';
+                                                elseif ($priority == 'Medium') $pClass = 'badge-warning';
+                                                ?>
+                                        <span class="badge-sm <?= $pClass ?>"><?= htmlspecialchars($priority) ?></span>
+                                    </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div style="padding-top: 8px; text-align: center;">
+                                    <a href="index.php?r=support/index" class="btn btn-sm btn-info btn-block"
+                                        style="font-size: 11px;">
+                                        All Tickets →
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+
+                        <!-- System Info -->
+                        <div class="widget-compact">
+                            <div class="widget-header-compact">
+                                <h4 class="widget-title-compact"><i class="fa fa-info-circle"></i> System Info</h4>
+                            </div>
+                            <div class="widget-body-compact">
+                                <div class="list-item">
+                                    <span style="color: #6c757d;">School</span>
+                                    <strong><?= htmlspecialchars($school_name) ?></strong>
+                                </div>
+                                <div class="list-item">
+                                    <span style="color: #6c757d;">Session</span>
+                                    <strong><?= date('Y') ?></strong>
+                                </div>
+                                <div class="list-item">
+                                    <span style="color: #6c757d;">Your Role</span>
+                                    <strong><?= Yii::$app->Component->CheckRole() == 1 ? 'Super Admin' : 'User' ?></strong>
+                                </div>
+                                <div class="list-item">
+                                    <span style="color: #6c757d;">Total Users</span>
+                                    <strong><?= $stats['total_system_users'] ?? 0 ?></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Reports -->
+                        <?php if (!empty($reports) && call_user_func($checkPermission, 'reports')): ?>
+                        <div class="widget-compact">
+                            <div class="widget-header-compact">
+                                <h4 class="widget-title-compact"><i class="fa fa-file-text"></i> Quick Reports</h4>
+                            </div>
+                            <div class="widget-body-compact">
+                                <div class="scroll-list">
+                                    <?php foreach (array_slice($reports, 0, 6) as $report):
+                                            $reportLink = $report['link'] ?? $report['href'] ?? '#';
+                                        ?>
+                                    <a href="index.php?r=<?= htmlspecialchars($reportLink) ?>" class="list-item"
+                                        style="text-decoration: none; color: inherit;">
+                                        <span>
+                                            <i class="fa <?= htmlspecialchars($report['icon'] ?? 'fa-file') ?>"
+                                                style="color: #4dabf7; margin-right: 5px;"></i>
+                                            <?= htmlspecialchars($report['name'] ?? 'Report') ?>
+                                        </span>
+                                        <i class="fa fa-arrow-right" style="opacity: 0.4;"></i>
+                                    </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+// Smooth animations
+$(document).ready(function() {
+    $('.stat-card').each(function(i) {
+        $(this).css({
+            'opacity': '0',
+            'transform': 'scale(0.9)'
+        });
+        setTimeout(() => {
+            $(this).css({
+                'opacity': '1',
+                'transform': 'scale(1)',
+                'transition': 'all 0.3s ease'
+            });
+        }, i * 30);
+    });
+
+    // Auto-open Dashboard Permissions modal if accessed via navbar
+    if (window.location.hash === '#dashboard-permissions') {
+        setTimeout(function() {
+            if (typeof showDashboardPermissionsModal === 'function') {
+                showDashboardPermissionsModal();
+            }
+        }, 500); // Small delay to ensure page is fully loaded
+    }
+});
+
+// Dashboard Permissions Modal - Simple Style (like CRM)
+function showDashboardPermissionsModal() {
+    // Show loading
+    Swal.fire({
+        title: 'Loading Permissions...',
+        html: '<i class="fa fa-spinner fa-spin fa-3x"></i>',
+        showConfirmButton: false,
+        allowOutsideClick: false
+    });
+
+    // Fetch permissions data
+    fetch('index.php?r=site/get-dashboard-permissions', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.success) {
+            Swal.fire('Error', data.message || 'Failed to load permissions', 'error');
+            return;
+        }
+
+        const roles = data.roles;
+        const statTypes = data.stat_types;
+        const permissions = data.permissions;
+
+        // Build simple table HTML
+        let tableHtml = `
+                <style>
+                    .perm-modal-container {
+                        text-align: left;
+                        font-family: 'Poppins', sans-serif;
+                    }
+                    .perm-header {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        padding: 20px;
+                        border-radius: 12px 12px 0 0;
+                        margin: -20px -20px 20px -20px;
+                        text-align: center;
+                    }
+                    .perm-header h2 {
+                        margin: 0;
+                        font-size: 24px;
+                        font-weight: 700;
+                    }
+                    .perm-header p {
+                        margin: 8px 0 0 0;
+                        opacity: 0.9;
+                        font-size: 13px;
+                    }
+                    .perm-stats {
+                        display: flex;
+                        gap: 15px;
+                        margin-bottom: 20px;
+                        justify-content: center;
+                    }
+                    .perm-stat-card {
+                        background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+                        border: 2px solid #667eea30;
+                        border-radius: 10px;
+                        padding: 15px 25px;
+                        text-align: center;
+                    }
+                    .perm-stat-num {
+                        font-size: 28px;
+                        font-weight: 700;
+                        color: #667eea;
+                        display: block;
+                    }
+                    .perm-stat-label {
+                        font-size: 11px;
+                        color: #6c757d;
+                        text-transform: uppercase;
+                        font-weight: 600;
+                        margin-top: 5px;
+                    }
+                    .perm-tabs {
+                        display: flex;
+                        gap: 10px;
+                        margin-bottom: 20px;
+                        border-bottom: 2px solid #e9ecef;
+                    }
+                    .perm-tab {
+                        padding: 12px 24px;
+                        background: transparent;
+                        border: none;
+                        border-bottom: 3px solid transparent;
+                        cursor: pointer;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #6c757d;
+                        transition: all 0.3s;
+                        position: relative;
+                        top: 2px;
+                    }
+                    .perm-tab:hover {
+                        color: #667eea;
+                    }
+                    .perm-tab.active {
+                        color: #667eea;
+                        border-bottom-color: #667eea;
+                    }
+                    .perm-tab-content {
+                        display: none;
+                    }
+                    .perm-tab-content.active {
+                        display: block;
+                    }
+                    .perm-table {
+                        width: 100%;
+                        border-collapse: separate;
+                        border-spacing: 0;
+                        font-size: 12px;
+                    }
+                    .perm-table thead th {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        padding: 12px 10px;
+                        text-align: center;
+                        font-weight: 600;
+                        font-size: 11px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                        position: sticky;
+                        top: 0;
+                        z-index: 10;
+                    }
+                    .perm-table thead th:first-child {
+                        border-radius: 8px 0 0 0;
+                        text-align: left;
+                        min-width: 200px;
+                    }
+                    .perm-table thead th:last-child {
+                        border-radius: 0 8px 0 0;
+                    }
+                    .perm-table tbody tr {
+                        transition: all 0.2s;
+                    }
+                    .perm-table tbody tr:hover {
+                        background: #f8f9ff !important;
+                        transform: scale(1.01);
+                    }
+                    .perm-table tbody td {
+                        padding: 10px;
+                        border-bottom: 1px solid #e9ecef;
+                    }
+                    .perm-table tbody td:first-child {
+                        font-weight: 600;
+                        color: #495057;
+                    }
+                    .perm-table tbody tr:nth-child(even) {
+                        background: #f8f9fa;
+                    }
+                    .perm-toggle {
+                        position: relative;
+                        display: inline-block;
+                        width: 44px;
+                        height: 24px;
+                    }
+                    .perm-toggle input {
+                        opacity: 0;
+                        width: 0;
+                        height: 0;
+                    }
+                    .perm-slider {
+                        position: absolute;
+                        cursor: pointer;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background-color: #ccc;
+                        transition: .3s;
+                        border-radius: 24px;
+                    }
+                    .perm-slider:before {
+                        position: absolute;
+                        content: "";
+                        height: 18px;
+                        width: 18px;
+                        left: 3px;
+                        bottom: 3px;
+                        background-color: white;
+                        transition: .3s;
+                        border-radius: 50%;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                    }
+                    .perm-toggle input:checked + .perm-slider {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    }
+                    .perm-toggle input:checked + .perm-slider:before {
+                        transform: translateX(20px);
+                    }
+                    .perm-actions {
+                        display: flex;
+                        gap: 10px;
+                        margin-top: 20px;
+                        justify-content: center;
+                    }
+                    .perm-btn {
+                        padding: 12px 30px;
+                        border: none;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+                    .perm-btn-primary {
+                        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                        color: white;
+                        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+                    }
+                    .perm-btn-primary:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+                    }
+                    .perm-btn-secondary {
+                        background: #6c757d;
+                        color: white;
+                    }
+                    .perm-btn-secondary:hover {
+                        background: #5a6268;
+                    }
+                    @keyframes pulse {
+                        0%, 100% { transform: scale(1); opacity: 1; }
+                        50% { transform: scale(1.1); opacity: 0.8; }
+                    }
+                </style>
+                <div class="perm-modal-container">
+                    <div class="perm-header">
+                        <h2><i class="fa fa-shield"></i> Dashboard Permissions Manager</h2>
+                        <p>Control visibility of dashboard elements for each role</p>
+                    </div>
+                    
+                    <div class="perm-stats">
+                        <div class="perm-stat-card">
+                            <span class="perm-stat-num">${roles.length}</span>
+                            <span class="perm-stat-label">Roles</span>
+                        </div>
+                        <div class="perm-stat-card">
+                            <span class="perm-stat-num">${statTypes.length}</span>
+                            <span class="perm-stat-label">Elements</span>
+                        </div>
+                        <div class="perm-stat-card">
+                            <span class="perm-stat-num">${Object.keys(permissions).length}</span>
+                            <span class="perm-stat-label">Configured</span>
+                        </div>
+                    </div>
+
+                    <div class="perm-tabs">
+                        <button class="perm-tab active" onclick="switchPermTab('stats')">
+                            <i class="fa fa-chart-bar"></i> Statistics (${categories['Stats'].length})
+                        </button>
+                        <button class="perm-tab" onclick="switchPermTab('widgets')">
+                            <i class="fa fa-th"></i> Widgets (${categories['Widgets'].length})
+                        </button>
+                    </div>
+            `;
+
+            // Build each tab content
+            Object.keys(categories).forEach((category, catIdx) => {
+                modalHtml += `
+                    <div class="perm-tab-content ${catIdx === 0 ? 'active' : ''}" id="perm-tab-${category.toLowerCase()}">
+                        <table class="perm-table">
+                            <thead>
+                                <tr>
+                                    <th>Dashboard Element</th>
+                                    ${roles.map(r => `<th>${r.role_name}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                categories[category].forEach(stat => {
+                    modalHtml += `<tr>`;
+                    modalHtml += `<td>${stat.label}</td>`;
+
+                    roles.forEach(role => {
+                        const key = `${role.role_id}_${stat.type}`;
+                        const isVisible = permissions[key] !== undefined ? permissions[
+                            key] : 1;
+                        const toggleId = `perm_${role.role_id}_${stat.type}`;
+
+                        modalHtml += `
+                            <td style="text-align: center;">
+                                <label class="perm-toggle">
+                                    <input type="checkbox" id="${toggleId}" ${isVisible ? 'checked' : ''} 
+                                           onchange="togglePermission(${role.role_id}, '${stat.type}', this.checked)">
+                                    <span class="perm-slider"></span>
+                                </label>
+                            </td>
+                        `;
+                    });
+                    modalHtml += `</tr>`;
+                });
+
+                modalHtml += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
+
+            modalHtml += `
+                    <div class="perm-actions">
+                        <button class="perm-btn perm-btn-primary" onclick="saveDashboardPermissions()">
+                            <i class="fa fa-save"></i> Save All Changes
+                        </button>
+                        <button class="perm-btn perm-btn-secondary" onclick="Swal.close()">
+                            <i class="fa fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            Swal.fire({
+                html: modalHtml,
+                width: '95%',
+                padding: '20px',
+                showConfirmButton: false,
+                showCloseButton: true,
+                allowOutsideClick: true,
+                customClass: {
+                    popup: 'dashboard-permissions-modal-enhanced',
+                    closeButton: 'perm-close-btn'
+                }
+            });
+        })
+        .catch(error => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Failed to load permissions: ' + error.message,
+                confirmButtonColor: '#667eea'
+            });
+        });
+}
+
+// Tab switching function
+function switchPermTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.perm-tab').forEach(tab => tab.classList.remove('active'));
+    event.target.closest('.perm-tab').classList.add('active');
+
+    // Update tab content
+    document.querySelectorAll('.perm-tab-content').forEach(content => content.classList.remove('active'));
+    document.getElementById('perm-tab-' + tabName).classList.add('active');
+}
+
+// Track permission changes
+const permissionChanges = {};
+
+function togglePermission(roleId, statType, isVisible) {
+    const key = `${roleId}_${statType}`;
+    permissionChanges[key] = {
+        role_id: roleId,
+        stat_type: statType,
+        is_visible: isVisible ? 1 : 0
+    };
+}
+
+function saveDashboardPermissions() {
+    // Show stylish saving indicator
+    Swal.fire({
+        html: `
+                <div style="padding: 40px 0;">
+                    <div style="position: relative; display: inline-block;">
+                        <i class="fa fa-shield" style="font-size: 50px; color: #667eea; animation: pulse 1s ease-in-out infinite;"></i>
+                        <i class="fa fa-check" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 20px; color: white;"></i>
+                    </div>
+                    <p style="margin-top: 20px; color: #667eea; font-weight: 600;">Saving Permissions...</p>
+                    <p style="margin-top: 10px; color: #6c757d; font-size: 12px;">Please wait while we update the database</p>
+                </div>
+            `,
+        showConfirmButton: false,
+        allowOutsideClick: false,
+        background: 'white',
+        backdrop: 'rgba(102, 126, 234, 0.2)'
+    });
+
+    // Convert object to array
+    const changes = Object.values(permissionChanges);
+
+    fetch('index.php?r=site/save-dashboard-permissions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': '<?= Yii::$app->request->getCsrfToken() ?>'
+            },
+            body: JSON.stringify({
+                permissions: changes
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    html: `
+                        <div style="padding: 30px 0;">
+                            <div style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: scaleIn 0.3s ease-out;">
+                                <i class="fa fa-check" style="font-size: 40px; color: white;"></i>
+                            </div>
+                            <h3 style="margin-top: 20px; color: #667eea; font-weight: 700;">Permissions Saved!</h3>
+                            <p style="margin-top: 10px; color: #6c757d;">${data.message}</p>
+                            <p style="margin-top: 15px; font-size: 12px; color: #9ca3af;">Reloading dashboard in 2 seconds...</p>
+                        </div>
+                        <style>
+                            @keyframes scaleIn {
+                                from { transform: scale(0); }
+                                to { transform: scale(1); }
+                            }
+                        </style>
+                    `,
+                    timer: 2000,
+                    showConfirmButton: false,
+                    allowOutsideClick: false,
+                    background: 'white'
+                }).then(() => {
+                    location.reload(); // Reload to apply new permissions
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: data.message || 'Failed to save permissions',
+                    confirmButtonColor: '#667eea'
+                });
+            }
+        })
+        .catch(error => {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Failed to save: ' + error.message,
+                confirmButtonColor: '#667eea'
+            });
+        });
+}
+</script>

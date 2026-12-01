@@ -1,0 +1,115 @@
+================================================================================
+SOFT DELETE IMPLEMENTATION - RECRUITMENT MODULE
+================================================================================
+
+OVERVIEW:
+All recruitment tables now support soft deletes. Records are never permanently 
+deleted - instead, they are marked with is_deleted = 1 and excluded from queries.
+
+================================================================================
+DATABASE CHANGES
+================================================================================
+
+1. Run the SQL script: DB/recruitment_soft_delete.sql
+
+This adds the is_deleted column to all recruitment tables:
+   - recruitment_vacancies
+   - recruitment_applicants
+   - recruitment_documents
+   - recruitment_shortlisted
+   - recruitment_interviews
+
+Column Details:
+   - Type: TINYINT(1)
+   - Default: 0 (Active)
+   - Values: 0 = Active, 1 = Deleted
+   - Indexed for performance
+
+================================================================================
+CONTROLLER CHANGES - RecruitmentController.php
+================================================================================
+
+ALL SELECT QUERIES NOW FILTER: AND is_deleted = 0
+ALL DELETE OPERATIONS NOW: UPDATE table SET is_deleted = 1
+
+DETAILED CHANGES:
+
+1. VACANCY MANAGEMENT
+   ✅ actionVacancies() - Filters out deleted vacancies
+   ✅ actionDeletevacancy() - Soft deletes vacancy (UPDATE not DELETE)
+
+2. APPLICANT MANAGEMENT
+   ✅ actionApplicants() - Filters out deleted applicants
+   ✅ actionAddapplicant() - Filters deleted records when loading
+   ✅ actionDeleteapplicant() - Soft deletes applicant AND documents
+   ✅ actionViewapplicant() - Only shows non-deleted applicants
+
+3. SHORTLISTING
+   ✅ actionShortlisted() - Filters deleted records
+   ✅ Remove from shortlist - Soft deletes shortlist entry
+
+4. INTERVIEW MANAGEMENT
+   ✅ actionInterviews() - Filters deleted interviews
+   ✅ actionDeleteinterview() - Soft deletes interview
+
+5. JOINS UPDATED
+   All LEFT JOIN operations now include: AND table.is_deleted = 0
+   This prevents deleted records from appearing in joined results
+
+================================================================================
+BENEFITS
+================================================================================
+
+✅ Data Recovery: Deleted records can be restored
+✅ Audit Trail: Complete history of all records
+✅ Referential Integrity: Related data remains intact
+✅ Activity Logs: All deletes are logged with full details
+✅ Compliance: Meet data retention requirements
+✅ Safety: Accidental deletes can be undone
+
+================================================================================
+USAGE
+================================================================================
+
+NORMAL OPERATIONS:
+All queries automatically exclude deleted records.
+Users will not see any deleted data in the system.
+
+TO VIEW DELETED RECORDS (Admin only):
+Query without is_deleted filter or WHERE is_deleted = 1
+
+TO RESTORE A RECORD:
+UPDATE table_name SET is_deleted = 0 WHERE id = ?
+
+TO PERMANENTLY DELETE (Not recommended):
+DELETE FROM table_name WHERE id = ? AND is_deleted = 1
+
+================================================================================
+TESTING CHECKLIST
+================================================================================
+
+□ Run DB/recruitment_soft_delete.sql
+□ Test vacancy deletion - verify it's hidden but in DB
+□ Test applicant deletion - verify documents also hidden
+□ Test shortlist removal - verify soft delete
+□ Test interview deletion - verify soft delete
+□ Check activity logs show all delete operations
+□ Verify deleted records don't appear in dropdowns
+□ Verify deleted records don't appear in reports
+□ Test search/filter - deleted records excluded
+
+================================================================================
+MIGRATION NOTES
+================================================================================
+
+1. BACKUP DATABASE before running SQL script
+2. Run SQL script: recruitment_soft_delete.sql
+3. Deploy updated RecruitmentController.php
+4. Test all recruitment functions thoroughly
+5. Train users on new "delete" behavior
+
+ROLLBACK:
+If issues occur, restore from backup and revert controller changes.
+
+================================================================================
+

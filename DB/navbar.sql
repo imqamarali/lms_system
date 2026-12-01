@@ -1,0 +1,41 @@
+INSERT INTO `modules`(`name`, `icon`, `description`, `link`, `active`, `order_by`, `created_at`, `school_id`, `type`) VALUES 
+('Dashboard', 'fa fa-television', 'Dashboard module', 'site/student', 1, 1, NOW(), 1, 2),
+('My Profile', 'fa fa-user-plus ftlayer', 'Student profile details', 'student/profile', 1, 2, NOW(), 1, 2),
+('Fees', 'fa fa-money ftlayer', 'Student fees information', 'student/fee', 1, 3, NOW(), 1, 2),
+('Online Course', 'fa fa-file-video-o ftlayer', 'Access online courses', 'student/courses', 1, 4, NOW(), 1, 2),
+('Zoom Classes', 'fa fa-video-camera ftlayer', 'Join Zoom classes', 'student/zoom', 1, 5, NOW(), 1, 2),
+('Gmeet Classes', 'fa fa-video-camera ftlayer', 'Join Google Meet classes', 'student/meet', 1, 6, NOW(), 1, 2),
+('Class Timetable', 'fa fa-calendar-plus-o ftlayer', 'View class timetable', 'student/timetable', 1, 7, NOW(), 1, 2),
+('Syllabus', 'fa fa-list-ol ftlayer', 'Syllabus completion status', 'student/syllabus', 1, 9, NOW(), 1, 2),
+('Homework', 'fa fa-flask ftlayer', 'Homework assignments', 'student/homework', 1, 10, NOW(), 1, 2),
+('Online Exam', 'fa fa-rss ftlayer', 'Take online exams', 'student/onlineexam', 1, 11, NOW(), 1, 2),
+('Apply Leave', 'fa fa-check-square ftlayer', 'Leave application form', 'student/apply_leave', 1, 12, NOW(), 1, 2),
+('Visitor Book', 'fa fa-check-square ftlayer', 'Manage visitor log', 'student/visitors', 1, 13, NOW(), 1, 2),
+('Download Center', 'fa fa-download ftlayer', 'Download study content', 'student/download', 1, 14, NOW(), 1, 2),
+('My Attendance', 'fa fa-calendar-check-o ftlayer', 'View attendance', 'student/attendence', 1, 15, NOW(), 1, 2),
+('Exams', 'fa fa-map-o ftlayer', 'Internal exam module', 'student/exams', 1, 17, NOW(), 1, 2),
+('Notice Board', 'fa fa-envelope ftlayer', 'View notices and announcements', 'student/notification', 1, 18, NOW(), 1, 2),
+('Teachers Reviews', 'fa fa-user-secret ftlayer', 'Teacher feedback and reviews', 'student/remarks', 1, 19, NOW(), 1, 2),
+('Library Visit', 'fa fa-book ftlayer', 'Library books and issued items', 'student/library', 1, 20, NOW(), 1, 2);
+
+
+INSERT INTO `permissions`(`module_id`, `feature_id`, `role_id`, `is_active`, `can_view`, `can_add`, `can_edit`, `can_delete`, `created_at`, `school_id`)
+VALUES
+(97, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(98, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(99, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(100, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(101, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(102, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(103, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(104, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(105, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(106, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(107, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(108, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(109, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(110, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(111, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(112, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(113, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1),
+(114, NULL, 4, 1, 1, 1, 1, 1, NOW(), 1);

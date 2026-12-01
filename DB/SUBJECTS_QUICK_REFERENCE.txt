@@ -1,0 +1,107 @@
+================================================================================
+PAKISTANI SUBJECTS - QUICK REFERENCE
+================================================================================
+
+✅ IDs Start from: 9
+✅ IDs End at: 108
+✅ Total Subjects: 100
+
+================================================================================
+ID RANGES BY LEVEL
+================================================================================
+
+📚 PRIMARY LEVEL (9-18) - 10 subjects
+   English, Urdu, Mathematics, General Science, Islamiyat, Social Studies
+   Computer Studies, Drawing & Art, Handwriting, General Knowledge
+
+📚 MIDDLE LEVEL (19-25) - 7 subjects
+   English (Middle), Urdu (Middle), Mathematics (Middle), Science (Middle)
+   Islamiyat (Middle), Pakistan Studies, Computer Science (Middle)
+
+📚 SECONDARY/MATRIC (26-39) - 14 subjects
+   Compulsory: English, Urdu, Islamiyat, Pakistan Studies
+   Science: Physics, Chemistry, Biology, Mathematics
+   Arts: Geography, History, Economics, Civics
+   Technical: Computer Science, Home Economics
+
+📚 HIGHER SECONDARY (40-66) - 27 subjects
+   FSc Pre-Medical: Physics, Chemistry, Biology + Compulsory
+   FSc Pre-Engineering: Physics, Chemistry, Mathematics + Compulsory
+   ICS: Computer Science, Statistics, Economics + Mathematics
+   I.Com: Accounting, Banking, Commerce, Business Math, Economics, Statistics, Business Law
+   FA: Education, Psychology, Sociology, Philosophy, Fine Arts
+
+📚 ADDITIONAL COMMON (67-78) - 12 subjects
+   Physical Education, Arabic, Nazra Quran, Hifz Quran, Tajweed
+   Regional Languages: Sindhi, Punjabi, Pashto, Balochi
+   Library Science, Health & Hygiene, Moral Studies
+
+📚 TECHNICAL/VOCATIONAL (79-88) - 10 subjects
+   Electrical Technology, Mechanical Technology, Civil Technology
+   Agricultural Science, Food & Nutrition, Textile & Clothing
+   Graphic Design, Web Development, Programming, Database Management
+
+📚 O/A LEVEL - CAMBRIDGE (89-108) - 20 subjects
+   O Level (13): English, Math, Physics, Chemistry, Biology, Computer Science
+                Business Studies, Accounting, Economics, Literature
+                Urdu, Islamiyat, Pakistan Studies
+   A Level (7): Math, Physics, Chemistry, Biology, Computer Science
+                Accounting, Economics
+
+================================================================================
+QUICK INSTALLATION
+================================================================================
+
+1. Open phpMyAdmin: http://localhost/phpmyadmin
+2. Select your database
+3. Click SQL tab
+4. Copy content from: DB/pakistani_subjects.sql
+5. Click Go
+
+OR via command line:
+mysql -u root -p your_database < DB/pakistani_subjects.sql
+
+================================================================================
+VERIFICATION QUERIES
+================================================================================
+
+-- Count total subjects
+SELECT COUNT(*) as total FROM subjects WHERE id BETWEEN 9 AND 108;
+
+-- List all subjects
+SELECT id, subject_name, subject_code FROM subjects 
+WHERE id BETWEEN 9 AND 108 ORDER BY id;
+
+-- Subjects by level
+SELECT 
+    CASE 
+        WHEN id BETWEEN 9 AND 18 THEN 'Primary'
+        WHEN id BETWEEN 19 AND 25 THEN 'Middle'
+        WHEN id BETWEEN 26 AND 39 THEN 'Matric'
+        WHEN id BETWEEN 40 AND 66 THEN 'FSc/FA/ICS/I.Com'
+        WHEN id BETWEEN 67 AND 78 THEN 'Common'
+        WHEN id BETWEEN 79 AND 88 THEN 'Technical'
+        WHEN id BETWEEN 89 AND 108 THEN 'O/A Level'
+    END as level,
+    COUNT(*) as count
+FROM subjects
+WHERE id BETWEEN 9 AND 108
+GROUP BY level;
+
+================================================================================
+UPDATE SESSION/SCHOOL IDs
+================================================================================
+
+-- Update all subjects to your session and school
+UPDATE subjects 
+SET session_id = YOUR_SESSION_ID, school_id = YOUR_SCHOOL_ID 
+WHERE id BETWEEN 9 AND 108;
+
+================================================================================
+
+✅ All subjects ready to use!
+✅ Can be assigned to classes immediately
+✅ Can be assigned to teachers
+✅ Can be used in timetables
+
+================================================================================

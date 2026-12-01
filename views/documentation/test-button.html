@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Button Test</title>
+  </head>
+  <body>
+    <h1>Quick Test Page</h1>
+
+    <div
+      id="add_new"
+      style="display: none; background: lightgreen; padding: 20px"
+    >
+      <h2>Form is Now Visible!</h2>
+      <p>The New Document button is working correctly.</p>
+    </div>
+
+    <div
+      id="add_data"
+      class="col-sm-12"
+      style="background: lightblue; padding: 20px"
+    >
+      <h2>Main Content Area</h2>
+      <p>This should shrink when form shows</p>
+    </div>
+
+    <button
+      type="button"
+      onclick="toggleNewDocumentForm(); return false;"
+      style="
+        padding: 10px 20px;
+        background: green;
+        color: white;
+        border: none;
+        cursor: pointer;
+        margin: 20px;
+      "
+    >
+      Click Me - New Document
+    </button>
+
+    <script>
+      function toggleNewDocumentForm() {
+        console.log("Function called!");
+
+        var addNewDiv = document.getElementById("add_new");
+        var addDataDiv = document.getElementById("add_data");
+
+        console.log("add_new:", addNewDiv);
+        console.log("add_data:", addDataDiv);
+
+        if (
+          addNewDiv.style.display === "none" ||
+          addNewDiv.style.display === ""
+        ) {
+          addNewDiv.style.display = "block";
+          addDataDiv.classList.remove("col-sm-12");
+          addDataDiv.classList.add("col-sm-8");
+          console.log("Showing form");
+        } else {
+          addNewDiv.style.display = "none";
+          addDataDiv.classList.remove("col-sm-8");
+          addDataDiv.classList.add("col-sm-12");
+          console.log("Hiding form");
+        }
+      }
+    </script>
+  </body>
+</html>

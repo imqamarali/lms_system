@@ -1,0 +1,41 @@
+# Dependencies (restore with: composer install)
+/vendor/
+
+# Local secrets and machine settings
+/config/secrets.php
+/settings.php
+
+# Runtime output and published Yii assets (names are 7-8 hex characters)
+/runtime/*
+!/runtime/.gitignore
+/web/assets/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/
+/web/assets/[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/
+/web/signals/*
+!/web/signals/.gitkeep
+
+# Uploads and database dumps: these hold personal data
+/web/database_backups/*
+/web/documents/*
+/web/uploads/*
+/web/ticketing/*
+/web/examination_files/*
+/web/class_notes/*
+/web/meeting/*
+/web/school_documentation/*
+!/web/*/.gitkeep
+# Unused legacy page containing a real person's identity record
+/views/calendar/test.php
+
+# OS, editor and logs
+.DS_Store
+__MACOSX/
+Thumbs.db
+error_log
+*.log
+.vscode/
+.idea/
+# Uploaded school logos, a sample CV, and a CSV whose emails match seeded logins
+/web/images/school/*
+/views/students/print.png
+/views/imports/sample_500_pakistani_students.csv
+!/web/images/school/.gitkeep
